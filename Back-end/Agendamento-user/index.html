@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Visitas - SIS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="main-header">
+    <h1>Calendário de Visitas</h1>
+    <div class="header-actions">
+        <button class="btn-search" onclick="abrirPesquisa()">Pesquisar usuário 🔍</button>
+        <button class="btn-search" onclick="abrirFiltro()">Filtrar ⏳</button>
+    </div>
+</header>
+
+<div class="patient-bar">
+    {% if paciente %}
+        CPF: {{ paciente.cpf }} — {{ paciente.nome }}
+    {% else %}
+        CPF: — | Selecione um paciente
+    {% endif %}
+</div>
+
+<main class="container">
+
+    <!-- CALENDÁRIO -->
+    <section class="card">
+        <div class="card-top-row">
+            <h2 class="card-title">Filtrar agenda:</h2>
+            <div class="legend">
+                <span><button class="dot green-static"></button> Horário disponível</span><br>
+                <span><button class="dot red-static"></button> Horário indisponível</span>
+            </div>
+        </div>
+        <div class="filter-pills">
+            <button class="pill-outline" onclick="irParaHoje()">Hoje</button>
+        </div>
+        <div class="week-nav">
+            <button onclick="mudarSemana(-1)">&#8249;</button>
+            <span id="weekLabel">—</span>
+            <button onclick="mudarSemana(+1)">&#8250;</button>
+        </div>
+        <div class="calendar-grid-wrap">
+            <div class="calendar-grid-full" id="calendarGrid">
+                <p class="calendar-loading">A carregar calendário…</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOLICITAÇÕES -->
+    <section class="card">
+        <div class="section-solicitacoes-header">
+            <h2 class="card-title">Solicitações:</h2>
+            <select id="filterStatusSel" class="filter-status-select" onchange="filtrarPorStatus()">
+                <option value="">Todos</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Confirmado">Confirmado</option>
+                <option value="Recusado">Recusado</option>
+            </select>
+        </div>
+        <div class="request-table">
+            <div class="table-head">
+                <div>Visitante:</div>
+                <div>Paciente:</div>
+                <div>Data/Hora:</div>
+                <div>Ações:</div>
+            </div>
+            <div id="tabelaPedidos">
+            {% for pedido in pedidos %}
+            <div class="table-content" id="pedido-{{ pedido.id }}">
+                <div class="col-data" data-label="Visitante">
+                    <p><strong>{{ pedido.visitor_name }}</strong></p>
+                    <p>CPF: {{ pedido.visitor_cpf }}</p>
+                </div>
+                <div class="col-data" data-label="Paciente">
+                    <p><strong>{{ pedido.patient_name }}</strong></p>
+                    <p><span class="badge {{ pedido.status }}">{{ pedido.status }}</span></p>
+                </div>
+                <div class="col-datetime" data-label="Data/Hora">
+                    <p class="day"><strong>{{ pedido.slot.day_of_week }} ({{ pedido.slot.data }})</strong></p>
+                    <p class="time-highlight">{{ pedido.slot.time }}</p>
+                </div>
+                <div class="col-actions">
+                    {% if pedido.status == 'Pendente' %}
+                        <button class="btn-white shadow border-green text-green"
+                                onclick="confirmarPedido({{ pedido.id }})">Aceitar</button>
+                        <button class="btn-white shadow"
+                                onclick="recusarPedido({{ pedido.id }})">Recusar</button>
+                        <button class="btn-white border-red text-red"
+                                onclick="restringirVisitante('{{ pedido.visitor_cpf }}','{{ pedido.visitor_name }}')">Restringir</button>
+                    {% else %}
+                        <span class="status-{{ pedido.status | lower }}">
+                            {% if pedido.status == 'Confirmado' %}✓{% else %}✗{% endif %} {{ pedido.status }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-msg">Não existem solicitações no momento.</div>
+            {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <button class="btn-back" onclick="history.back()">Voltar</button>
+</main>
+
+<footer class="footer-sis">
+    <div class="footer-content">
+        <div class="footer-section">
+            <p>&copy; 2026 SIS - Sistema Integrado de Saúde. Todos os direitos reservados.</p>
+        </div>
+        <div class="footer-section">
+            <a href="#">
+                <img width="24" height="24" src="{{ url_for('static', filename='whatsapp.png') }}" alt="whatsapp">
+                <span>+55 82 9120-9854</span>
+            </a>
+        </div>
+        <div class="footer-section">
+            <a href="#">
+                <img width="24" height="24" src="{{ url_for('static', filename='instagram.png') }}" alt="instagram">
+                <span>@Sistema_Integrado_de_Saude</span>
+            </a>
+        </div>
+    </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: PESQUISAR -->
+<div class="modal-overlay" id="modalPesquisa">
+    <div class="modal-box">
+        <h3>🔍 Pesquisar Usuário</h3>
+        <input type="text" id="inputPesquisa" placeholder="Nome ou CPF…" oninput="pesquisar()">
+        <div class="pesquisa-tipo-row">
+            <label>Tipo:</label>
+            <select id="tipoPesquisa" onchange="pesquisar()">
+                <option value="paciente">Paciente</option>
+                <option value="visitante">Visitante</option>
+            </select>
+        </div>
+        <div class="search-list" id="resultadosPesquisa"></div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="fecharModal('modalPesquisa')">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: FILTRO -->
+<div class="modal-overlay" id="modalFiltro">
+    <div class="modal-box">
+        <h3>⏳ Filtrar Solicitações</h3>
+        <label>Data:</label>
+        <input type="date" id="fData">
+        <label>Horário:</label>
+        <select id="fHora">
+            <option value="">Qualquer</option>
+            <option>16:00</option><option>16:30</option>
+            <option>17:00</option><option>17:30</option><option>18:00</option>
+        </select>
+        <label>Status:</label>
+        <select id="fStatus">
+            <option value="">Todos</option>
+            <option>Pendente</option><option>Confirmado</option><option>Recusado</option>
+        </select>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="limparFiltros()">Limpar</button>
+            <button class="btn-secondary" onclick="fecharModal('modalFiltro')">Cancelar</button>
+            <button class="btn-primary"   onclick="aplicarFiltros()">Aplicar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: NOVO PEDIDO -->
+<div class="modal-overlay" id="modalNovoPedido">
+    <div class="modal-box">
+        <h3>📅 Solicitar Visita</h3>
+        <p id="modalSlotInfo" class="modal-slot-info"></p>
+        <input type="hidden" id="npSlotId">
+        <label>Nome do visitante:</label>
+        <input type="text" id="npNome" placeholder="Ex.: Ana José">
+        <label>CPF do visitante:</label>
+        <input type="text" id="npCpf"  placeholder="000.000.000-00">
+        <label>Paciente:</label>
+        <input type="text" id="npPaciente" value="{{ paciente.nome if paciente else '' }}" placeholder="Nome do paciente">
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="fecharModal('modalNovoPedido')">Cancelar</button>
+            <button class="btn-primary"   onclick="enviarPedido()">Solicitar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CONFIRMAR AÇÃO -->
+<div class="modal-overlay" id="modalConfirmar">
+    <div class="modal-box">
+        <h3 id="confirmTitulo">Confirmar</h3>
+        <p  id="confirmMsg"></p>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="fecharModal('modalConfirmar')">Cancelar</button>
+            <button class="btn-primary"   id="confirmBtn">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── Utils ────────────────────────────────────────────────────
+function toast(msg, tipo='') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast ${tipo} show`;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.className = 'toast', 3200);
+}
+function abrirModal(id)  { document.getElementById(id).classList.add('active'); }
+function fecharModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(o =>
+    o.addEventListener('click', e => { if(e.target===o) o.classList.remove('active'); })
+);
+function formatarData(iso) {
+    if (!iso) return '';
+    const [a,m,d] = iso.split('-');
+    return `${d}/${m}/${a}`;
+}
+
+// ── Calendário ───────────────────────────────────────────────
+let weekOffset = 0;
+
+function obterSegunda(offset=0) {
+    const hoje = new Date();
+    const dow  = hoje.getDay() || 7;
+    const seg  = new Date(hoje);
+    seg.setDate(hoje.getDate() - (dow-1) + offset*7);
+    seg.setHours(0,0,0,0);
+    return seg;
+}
+function dateISO(d) { return d.toISOString().split('T')[0]; }
+
+async function carregarCalendario() {
+    const seg = obterSegunda(weekOffset);
+    const dom = new Date(seg); dom.setDate(seg.getDate()+6);
+    document.getElementById('weekLabel').textContent =
+        `${formatarData(dateISO(seg))} — ${formatarData(dateISO(dom))}`;
+
+    const r = await fetch(`/api/slots_semana?data_inicio=${dateISO(seg)}`);
+    const slots = await r.json();
+
+    const dias = {};
+    slots.forEach(s => {
+        if (!dias[s.data]) dias[s.data] = { dia_semana: s.day_of_week, slots: [] };
+        dias[s.data].slots.push(s);
+    });
+
+    const datas    = Object.keys(dias).sort();
+    const horarios = [...new Set(slots.map(s => s.time))].sort();
+    const grid     = document.getElementById('calendarGrid');
+
+    let html = '<div class="col-corner"></div>';
+    datas.forEach(d => {
+        const obj = new Date(d + 'T00:00:00');
+        html += `<div class="day-header">
+            <span>${dias[d].dia_semana}</span>
+            <div class="date-num">${obj.getDate().toString().padStart(2,'0')}/${(obj.getMonth()+1).toString().padStart(2,'0')}</div>
+        </div>`;
+    });
+
+    horarios.forEach(h => {
+        html += `<div class="time-label-col">${h}</div>`;
+        datas.forEach(d => {
+            const s   = dias[d].slots.find(x => x.time === h);
+            const ocp = s && s.is_booked;
+            const cls = ocp ? 'red' : 'green';
+            const tip = ocp ? 'Horário indisponível' : 'Disponível – clique para agendar';
+            const oc  = (!ocp && s) ? `onclick="abrirNovoPedido(${s.id},'${dias[d].dia_semana}','${h}','${d}')"` : '';
+            html += `<div class="slot">
+                <button class="dot-btn ${cls}" title="${tip}" ${ocp?'disabled':''} ${oc}></button>
+                <span class="slot-time-label">${h}</span>
+            </div>`;
+        });
+    });
+
+    grid.innerHTML = html;
+    grid.style.gridTemplateColumns = `64px repeat(${datas.length},1fr)`;
+}
+
+function mudarSemana(dir) { weekOffset += dir; carregarCalendario(); }
+function irParaHoje()     { weekOffset  = 0;   carregarCalendario(); }
+
+// ── Pesquisa ─────────────────────────────────────────────────
+function abrirPesquisa() { abrirModal('modalPesquisa'); }
+
+async function pesquisar() {
+    const q    = document.getElementById('inputPesquisa').value.trim();
+    const tipo = document.getElementById('tipoPesquisa').value;
+    const r    = await fetch(`/api/pesquisar?q=${encodeURIComponent(q)}&tipo=${tipo}`);
+    const data = await r.json();
+    const box  = document.getElementById('resultadosPesquisa');
+    if (!data.length) { box.innerHTML = '<p class="search-empty">Nenhum resultado.</p>'; return; }
+    box.innerHTML = data.map(u => `
+        <div class="search-item" onclick='selecionarUsuario(${JSON.stringify(u)},"${tipo}")'>
+            <strong>${u.nome}</strong><br>
+            <small>CPF: ${u.cpf}${u.restrito?' &nbsp;<span class="badge Restrito">RESTRITO</span>':''}</small>
+        </div>`
+    ).join('');
+}
+
+function selecionarUsuario(u, tipo) {
+    if (tipo === 'paciente') {
+        window.location.href = `/?paciente_id=${u.id}`;
+    } else {
+        toast(`Visitante: ${u.nome} | CPF: ${u.cpf}${u.restrito?' ⚠️ RESTRITO':''}`, u.restrito?'erro':'ok');
+        fecharModal('modalPesquisa');
+    }
+}
+
+// ── Filtros ──────────────────────────────────────────────────
+function abrirFiltro() { abrirModal('modalFiltro'); }
+
+async function aplicarFiltros() {
+    const params = new URLSearchParams();
+    const d = document.getElementById('fData').value;
+    const h = document.getElementById('fHora').value;
+    const s = document.getElementById('fStatus').value;
+    if (d) params.append('data', d);
+    if (h) params.append('hora', h);
+    if (s) params.append('status', s);
+    const r = await fetch(`/api/pedidos?${params}`);
+    renderizarPedidos(await r.json());
+    fecharModal('modalFiltro');
+}
+
+function limparFiltros() {
+    ['fData','fHora','fStatus'].forEach(id => document.getElementById(id).value='');
+    location.reload();
+}
+
+async function filtrarPorStatus() {
+    const s = document.getElementById('filterStatusSel').value;
+    const r = await fetch(`/api/pedidos?status=${s}`);
+    renderizarPedidos(await r.json());
+}
+
+function renderizarPedidos(lista) {
+    const box = document.getElementById('tabelaPedidos');
+    if (!lista.length) { box.innerHTML = '<div class="empty-msg">Nenhuma solicitação encontrada.</div>'; return; }
+    box.innerHTML = lista.map(p => {
+        let acoes = '';
+        if (p.status==='Pendente') {
+            acoes = `
+                <button class="btn-white shadow border-green text-green" onclick="confirmarPedido(${p.id})">Aceitar</button>
+                <button class="btn-white shadow" onclick="recusarPedido(${p.id})">Recusar</button>
+                <button class="btn-white border-red text-red" onclick="restringirVisitante('${p.visitor_cpf}','${p.visitor_name}')">Restringir</button>`;
+        } else {
+            const cls = p.status==='Confirmado' ? 'status-confirmado' : 'status-recusado';
+            const sym = p.status==='Confirmado' ? '✓' : '✗';
+            acoes = `<span class="${cls}">${sym} ${p.status}</span>`;
+        }
+        return `<div class="table-content" id="pedido-${p.id}">
+            <div class="col-data"><p><strong>${p.visitor_name}</strong></p><p>CPF: ${p.visitor_cpf}</p></div>
+            <div class="col-data"><p><strong>${p.patient_name}</strong></p><p><span class="badge ${p.status}">${p.status}</span></p></div>
+            <div class="col-datetime">
+                <p class="day"><strong>${p.day_of_week} (${formatarData(p.slot_data)})</strong></p>
+                <p class="time-highlight">${p.time}</p>
+            </div>
+            <div class="col-actions">${acoes}</div>
+        </div>`;
+    }).join('');
+}
+
+// ── Novo pedido ──────────────────────────────────────────────
+function abrirNovoPedido(slotId, dia, hora, data) {
+    document.getElementById('npSlotId').value = slotId;
+    document.getElementById('modalSlotInfo').textContent = `${dia} — ${formatarData(data)} às ${hora}`;
+    abrirModal('modalNovoPedido');
+}
+
+async function enviarPedido() {
+    const payload = {
+        slot_id:      parseInt(document.getElementById('npSlotId').value),
+        visitor_name: document.getElementById('npNome').value.trim(),
+        visitor_cpf:  document.getElementById('npCpf').value.trim(),
+        patient_name: document.getElementById('npPaciente').value.trim(),
+    };
+    if (!payload.visitor_name || !payload.visitor_cpf || !payload.patient_name) {
+        toast('Preencha todos os campos.', 'erro'); return;
+    }
+    const r    = await fetch('/solicitar_agendamento', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+    });
+    const data = await r.json();
+    toast(data.message, data.ok ? 'ok' : 'erro');
+    if (data.ok) { fecharModal('modalNovoPedido'); setTimeout(()=>location.reload(),1200); }
+}
+
+// ── Aceitar ──────────────────────────────────────────────────
+function confirmarPedido(id) {
+    document.getElementById('confirmTitulo').textContent = 'Aceitar agendamento';
+    document.getElementById('confirmMsg').textContent    = 'Confirmar este agendamento? O horário ficará vermelho no calendário.';
+    document.getElementById('confirmBtn').onclick = () => { fecharModal('modalConfirmar'); aceitarPedido(id); };
+    abrirModal('modalConfirmar');
+}
+
+async function aceitarPedido(id) {
+    const r    = await fetch(`/confirmar_agendamento/${id}`, {method:'POST'});
+    const data = await r.json();
+    toast(data.message, data.ok?'ok':'erro');
+    if (data.ok) setTimeout(()=>location.reload(),1200);
+}
+
+// ── Recusar ──────────────────────────────────────────────────
+function recusarPedido(id) {
+    document.getElementById('confirmTitulo').textContent = 'Recusar agendamento';
+    document.getElementById('confirmMsg').textContent    = 'Tem certeza que deseja recusar este pedido?';
+    document.getElementById('confirmBtn').onclick = async () => {
+        fecharModal('modalConfirmar');
+        const r    = await fetch(`/recusar_agendamento/${id}`, {method:'POST'});
+        const data = await r.json();
+        toast(data.message, data.ok?'ok':'erro');
+        if (data.ok) setTimeout(()=>location.reload(),1200);
+    };
+    abrirModal('modalConfirmar');
+}
+
+// ── Restringir ───────────────────────────────────────────────
+function restringirVisitante(cpf, nome) {
+    document.getElementById('confirmTitulo').textContent = '⚠️ Restringir Visitante';
+    document.getElementById('confirmMsg').textContent    = `Restringir ${nome} (${cpf})? Impedirá novas visitas.`;
+    document.getElementById('confirmBtn').onclick = async () => {
+        fecharModal('modalConfirmar');
+        const r    = await fetch('/restringir_visitante', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({cpf, nome, acao:'restringir'})
+        });
+        const data = await r.json();
+        toast(data.message, data.ok?'ok':'erro');
+        if (data.ok) setTimeout(()=>location.reload(),1400);
+    };
+    abrirModal('modalConfirmar');
+}
+
+// ── Init ─────────────────────────────────────────────────────
+carregarCalendario();
+</script>
+</body>
+</html>

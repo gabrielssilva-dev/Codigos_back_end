@@ -1,0 +1,496 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+:root {
+    --bg-page: #f8f9fa;
+    --header-gradient: linear-gradient(to right, #4b92b3, #7bc8c7);
+    --dark-blue: #1b365d;
+    --green-status: #28a745;
+    --red-status: #dc3545;
+    --mint-green: #8bc3a3;
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    background-color: var(--bg-page);
+    margin: 0;
+    color: #333;
+}
+
+/* ── CABEÇALHO ──────────────────────────────────────────────── */
+.main-header {
+    background: var(--header-gradient);
+    padding: 10px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.header-actions {
+    display: flex;
+    gap: 15px;
+    flex-direction: column;
+}
+
+.btn-search {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid white;
+    color: white;
+    padding: 8px 50px;
+    border-radius: 20px;
+    cursor: pointer;
+    text-align: start;
+    gap: 10px;
+}
+
+/* ── BARRA DO PACIENTE ──────────────────────────────────────── */
+.patient-bar {
+    background: #e9ecef;
+    padding: 8px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid #ccc;
+}
+
+/* ── CONTAINER ──────────────────────────────────────────────── */
+.container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px;
+}
+
+/* ── CARDS ──────────────────────────────────────────────────── */
+.card {
+    background: white;
+    border: 1.5px solid var(--dark-blue);
+    border-radius: 25px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.card-title {
+    color: var(--dark-blue);
+    margin-top: 0;
+    font-size: 1.2rem;
+}
+
+/* ── AGENDA / CALENDÁRIO ────────────────────────────────────── */
+.card-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.legend { font-size: 0.85rem; }
+.legend span { margin-left: 15px; display: inline-flex; align-items: center; gap: 5px; }
+
+.legend .dot { pointer-events: none; }
+
+.filter-pills { margin: 15px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.pill-outline {
+    background: white;
+    border: 1px solid #777;
+    border-radius: 20px;
+    padding: 4px 30px;
+    cursor: pointer;
+}
+
+.week-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.week-nav button {
+    background: var(--dark-blue);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+}
+.week-nav span { font-weight: 600; font-size: .9rem; color: var(--dark-blue); }
+
+.calendar-grid-wrap { overflow-x: auto; }
+
+.calendar-grid-full {
+    display: grid;
+    grid-template-columns: 64px repeat(7, 1fr);
+    border-top: 1px solid #ddd;
+}
+
+.col-corner { background: #f5f5f5; border-bottom: 1px solid #ddd; }
+
+.day-header {
+    padding: 15px 0;
+    font-weight: bold;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+.day-header span::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: var(--dark-blue);
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.day-header .date-num { font-size: 1rem; font-weight: 700; color: var(--dark-blue); }
+
+.time-label-col {
+    padding: 14px 6px;
+    text-align: center;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #555;
+    background: #fafafa;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.slot {
+    padding: 15px 0;
+    text-align: center;
+    border-right: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+}
+
+.slot-time-label {
+    font-size: .75rem;
+    color: #777;
+}
+
+/* ── BOLINHAS ───────────────────────────────────────────────── */
+.dot-btn, .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.dot-btn:hover { transform: scale(1.3); }
+.green, .green-static { background-color: var(--green-status); }
+.red,   .red-static   { background-color: var(--red-status); }
+
+/* ── SEÇÃO DE SOLICITAÇÕES ──────────────────────────────────── */
+.section-solicitacoes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-status-select {
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-family: inherit;
+}
+
+/* ── TABELA DE PEDIDOS ──────────────────────────────────────── */
+.request-table {
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.table-head {
+    background: #dcdcdc;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 2fr;
+    padding: 10px;
+    font-weight: bold;
+}
+
+.table-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 2fr;
+    padding: 15px 10px;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+}
+
+.col-data p {
+    text-align: center;
+    margin: 2px 0;
+    font-size: 0.85rem;
+}
+
+.col-datetime { text-align: center; }
+.time-highlight { font-size: 1.3rem; font-weight: bold; margin: 5px 0; text-align: center; }
+.col-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+.status-confirmado { color: var(--green-status); font-weight: bold; }
+.status-recusado   { color: var(--red-status);   font-weight: bold; }
+
+/* ── BOTÕES ─────────────────────────────────────────────────── */
+.btn-white {
+    background: white;
+    border: 1px solid #ccc;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.btn-back {
+    background-color: var(--mint-green);
+    color: white;
+    border: none;
+    padding: 12px 45px;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* ── UTILITÁRIOS ────────────────────────────────────────────── */
+.shadow       { box-shadow: 0 2px 5px rgba(0,0,0,0.15); }
+.border-red   { border-color: var(--red-status); }
+.text-red     { color: var(--red-status); font-weight: bold; }
+.border-green { border-color: var(--green-status) !important; }
+.text-green   { color: var(--green-status) !important; font-weight: bold; }
+.empty-msg    { text-align: center; padding: 24px; color: #999; }
+
+/* ── MODAIS ─────────────────────────────────────────────────── */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .45);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 28px 32px;
+    width: 90%;
+    max-width: 460px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+}
+
+.modal-box h3 { color: var(--dark-blue); margin-top: 0; }
+
+.modal-box input,
+.modal-box select {
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-family: inherit;
+    font-size: .9rem;
+    box-sizing: border-box;
+}
+
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+
+.modal-slot-info {
+    color: var(--dark-blue);
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.pesquisa-tipo-row { margin-bottom: 10px; }
+.pesquisa-tipo-row label { font-weight: 600; font-size: .85rem; }
+.pesquisa-tipo-row select {
+    margin-left: 8px;
+    width: auto;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: inherit;
+    margin-bottom: 0;
+}
+
+/* ── BOTÕES DO MODAL ────────────────────────────────────────── */
+.btn-primary {
+    background: var(--dark-blue);
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: .95rem;
+}
+
+.btn-primary:hover { opacity: .85; }
+
+.btn-secondary {
+    background: #eee;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: .95rem;
+}
+
+/* ── PESQUISA ───────────────────────────────────────────────── */
+.search-list { max-height: 220px; overflow-y: auto; margin-top: 8px; }
+
+.search-item {
+    padding: 10px 12px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.search-item:hover { background: #f0f7ff; }
+.search-item strong { color: var(--dark-blue); }
+
+.search-empty { color: #999; text-align: center; }
+
+/* ── BADGES ─────────────────────────────────────────────────── */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.badge.Pendente   { background: #fff3cd; color: #856404; }
+.badge.Confirmado { background: #d1e7dd; color: #0a3622; }
+.badge.Recusado   { background: #f8d7da; color: #58151c; }
+.badge.Restrito   { background: #f5c6cb; color: #721c24; }
+
+/* ── TOAST ──────────────────────────────────────────────────── */
+.toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--dark-blue);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-size: .9rem;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all .3s;
+    pointer-events: none;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.ok   { background: var(--green-status); }
+.toast.erro { background: var(--red-status); }
+
+/* ── CALENDÁRIO LEGADO ──────────────────────────────────────── */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border-top: 1px solid #ddd;
+}
+
+/* ── RODAPÉ ─────────────────────────────────────────────────── */
+.footer-sis {
+    background-color: #f1f1f1;
+    padding: 10px 40px;
+    border-top: 1px solid #ddd;
+    color: #000;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.footer-section {
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.footer-section a {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ── PLACEHOLDER DO CALENDÁRIO ──────────────────────────────── */
+.calendar-loading {
+    padding: 20px;
+    grid-column: 1 / -1;
+}
+
+/* ── RESPONSIVO ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .main-header {
+        padding: 10px 15px;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .perfil {
+        margin-left: 0;
+        margin: 0 auto;
+    }
+
+    .container-link {
+        padding: 15px 20px;
+        flex: 1 1 45%;
+    }
+
+    .table-head { display: none; }
+
+    .table-content {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px;
+        border-bottom: 2px solid #ddd;
+        text-align: left;
+        background: #fff;
+        margin-bottom: 10px;
+        border-radius: 15px;
+    }
+
+    .table-content > div::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #777;
+        font-weight: bold;
+        margin-bottom: 4px;
+        text-align: center;
+    }
+
+    .table-content > div:nth-child(1)::before { content: "Visitante"; }
+    .table-content > div:nth-child(2)::before { content: "Paciente"; }
+    .table-content > div:nth-child(3)::before { content: "Data/Hora"; }
+
+    .col-datetime { text-align: left; }
+    .time-highlight { font-size: 1.1rem; margin: 0; }
+
+    .col-actions {
+        justify-content: flex-start;
+        margin-top: 10px;
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+    }
+
+    .calendar-grid { min-width: 600px; }
+    .card { overflow-x: auto; }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='pagina.css') }}">
+</head>
+
+<body>
+    <!-- Alteracao: classes do cabecalho foram padronizadas (inicio/sobree/sobre -> button-home/links/link). -->
+    <header>
+        <a class="button-home" href="#">Início</a>
+        <div class="links">
+            <a class="link" href="#">Sobre nós</a>
+            <a class="link" href="#">Contato</a>
+            <a class="link" href="#">Info</a>
+        </div>
+    </header>
+
+
+    <main class="container">
+
+        <!-- Alteracao estrutural: as secoes left/right foram unificadas em uma unica secao para simplificar o layout. -->
+        <section class="section">
+            <div class="login-card">
+                <h2>Login</h2>
+                <p>Preencha seus dados</p>
+                <!-- Alteracao funcional: campos e botao agora ficam dentro de um formulario. -->
+                <form action="/login" method="POST">
+    <input type="text" 
+           name="nome" 
+           placeholder="Nome:" 
+           maxlength="150" 
+           pattern="^[A-Za-zÀ-ÿ\s]+$" 
+           title="O nome deve conter apenas letras e espaços." 
+           required>
+
+    <input type="text" 
+           name="cpf" 
+           placeholder="CPF:" 
+           maxlength="11" 
+           minlength="11" 
+           pattern="\d{11}" 
+           inputmode="numeric"
+           title="O CPF deve conter exatamente 11 números." 
+           required>
+
+    <button type="submit" class="button-form">Entrar</button>
+</form>
+            </div>
+            <!-- Alteracao: imagem agora fica na mesma secao do card para alinhar melhor em telas diferentes. -->
+            <img src="{{ url_for('static', filename='medico.png') }}" alt="medico">
+        </section>
+    </main>
+
+    <footer>
+        <!-- Alteracao: wrapper .container-rodape foi removido e o footer virou o proprio container flex. -->
+        <p>&copy; 2026 SIS - Sistema Integrado de Saúde. Todos os direitos reservados.</p>
+        <div id="zap">
+            <img src="{{ url_for('static', filename='zap.png') }}" alt="whatsapp">
+            <p>+55 82 9120-9854</p>
+        </div>
+        <div id="insta">
+            <img src="{{ url_for('static', filename='insta.png') }}" alt="instagram">
+            <p>@Sistema_Integrado_de_Saúde</p>
+        </div>
+    </footer>
+    <!-- Alteracao visual: fundo diagonal foi movido para este elemento dedicado (antes era body::after). -->
+    <div class="background-diagonal"></div>
+</body>
+</html>
